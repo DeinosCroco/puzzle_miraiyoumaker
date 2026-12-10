@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ゆめかわショップ - パズル☆ミライユメイカー</title>
+<style>
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Meiryo", sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #ffeef8 0%, #f3e8ff 50%, #e0f2fe 100%);
+    color: #6b5b7b;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px 10px 40px;
+    box-sizing: border-box;
+  }
+
+  h1 {
+    color: #ff7eb9;
+    text-shadow: 2px 2px 0px #ffffff, 0 0 12px rgba(255, 126, 185, 0.4);
+    font-size: clamp(22px, 5vw, 28px);
+    margin: 6px 0 12px;
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .mp-box {
+    background: rgba(255, 255, 255, 0.95);
+    border: 3px solid #bae6fd;
+    border-radius: 30px;
+    padding: 7px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #38bdf8;
+    box-shadow: 0 4px 10px rgba(186, 230, 253, 0.5);
+  }
+
+  .nav-link {
+    display: inline-block;
+    text-decoration: none;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 3px solid #ffffff;
+    border-radius: 30px;
+  }
+  .back-link {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #c4b5fd 100%);
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgba(168, 85, 247, 0.4);
+  }
+  .dex-link {
+    background: linear-gradient(135deg, #a7f3d0 0%, #bae6fd 100%);
+    color: #0f766e;
+  }
+  .room-link {
+    background: linear-gradient(135deg, #ddd6fe 0%, #f5d0fe 100%);
+    color: #6b21a8;
+  }
+
+  .section-title {
+    font-size: 17px;
+    color: #9333ea;
+    margin: 20px auto 12px;
+    background: rgba(255, 255, 255, 0.8);
+    display: inline-block;
+    padding: 6px 22px;
+    border-radius: 20px;
+    border: 2px solid #e9d5ff;
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .shop-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 3px solid #f5d0fe;
+    border-radius: 20px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(216, 180, 254, 0.25);
+  }
+
+  .shop-card.special {
+    background: linear-gradient(180deg, #fffbeb 0%, #fdf4ff 100%);
+    border-color: #f472b6;
+    box-shadow: 0 4px 16px rgba(244, 114, 182, 0.35);
+  }
+
+  .shop-img-box {
+    width: 68px;
+    height: 68px;
+    background: #fdf4ff;
+    border-radius: 14px;
+    border: 2px dashed #f0abfc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .shop-img-box img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+  }
+
+  .item-name {
+    font-weight: bold;
+    font-size: 14px;
+    color: #7e22ce;
+    margin-bottom: 4px;
+  }
+  .owned-badge {
+    font-size: 11px;
+    color: #db2777;
+    background: #fce7f3;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+
+  .buy-btn {
+    width: 90%;
+    padding: 8px 6px;
+    font-size: 13px;
+    font-weight: bold;
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    cursor: pointer;
+    color: #ffffff;
+    background: linear-gradient(135deg, #f472b6 0%, #c084fc 100%);
+    box-shadow: 0 3px 8px rgba(244, 114, 182, 0.4);
+    transition: transform 0.1s;
+  }
+  .buy-btn:active:not(:disabled) { transform: scale(0.95); }
+  .buy-btn:disabled {
+    background: #d1d5db;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+
+<h1>🛍️ ゆめかわショップ 🛍️</h1>
+
+<div class="top-bar">
+  <div class="mp-box">✨ 所持MP: <span id="mp-count">0</span></div>
+  <a href="index.html" class="nav-link back-link">← パズルに戻る</a>
+  <a href="zukan.html" class="nav-link dex-link">📖 図鑑</a>
+  <a href="room.html" class="nav-link room-link">🎀 お部屋に飾る</a>
+</div>
+
+<p style="font-size: 13px; color: #867399;">※購入したアイテムは「お部屋」で好きな場所に飾れます♪</p>
+
+<div><div class="section-title">👑 特別コレクション（各 100,000 MP）</div></div>
+<div id="special-shop" class="shop-grid"></div>
+
+<div><div class="section-title">✨ Lv.3 インテリア（獲得MPの100倍）</div></div>
+<div id="normal-shop" class="shop-grid"></div>
+
+<script src="items.js"></script>
+<script>
+function buyItem(item) {
+  const data = getFullSaveData();
+  if (data.mp < item.price) return;
+
+  if (!confirm(`「${item.name}」を ${item.price.toLocaleString()} MP で購入しますか？`)) return;
+
+  data.mp -= item.price;
+  data.inventory.push({
+    uid: 'owned_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    itemId: item.id,
+    name: item.name,
+    img: item.img
+  });
+
+  saveFullData(data);
+  renderShop();
+  alert(`「${item.name}」を購入しました！お部屋に飾れます♪`);
+}
+
+function createCard(item, ownedCount, currentMp, isSpecial) {
+  const card = document.createElement('div');
+  card.className = `shop-card${isSpecial ? ' special' : ''}`;
+
+  const imgBox = document.createElement('div');
+  imgBox.className = 'shop-img-box';
+  const img = document.createElement('img');
+  img.src = item.img;
+  img.alt = item.name;
+  img.onerror = function() { this.style.display = 'none'; };
+  imgBox.appendChild(img);
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'item-name';
+  nameEl.textContent = item.name;
+
+  const ownedEl = document.createElement('div');
+  ownedEl.className = 'owned-badge';
+  ownedEl.textContent = `所持数: ${ownedCount}個`;
+
+  const btn = document.createElement('button');
+  btn.className = 'buy-btn';
+  btn.textContent = `${item.price.toLocaleString()} MP`;
+  btn.disabled = (currentMp < item.price);
+  btn.onclick = () => buyItem(item);
+
+  card.appendChild(imgBox);
+  card.appendChild(nameEl);
+  card.appendChild(ownedEl);
+  card.appendChild(btn);
+  return card;
+}
+
+function renderShop() {
+  const data = getFullSaveData();
+  document.getElementById('mp-count').textContent = data.mp.toLocaleString();
+
+  const counts = {};
+  data.inventory.forEach(inv => {
+    counts[inv.itemId] = (counts[inv.itemId] || 0) + 1;
+  });
+
+  const specialContainer = document.getElementById('special-shop');
+  specialContainer.innerHTML = '';
+  SPECIAL_ITEMS.forEach(item => {
+    specialContainer.appendChild(createCard(item, counts[item.id] || 0, data.mp, true));
+  });
+
+  const normalContainer = document.getElementById('normal-shop');
+  normalContainer.innerHTML = '';
+  NORMAL_SHOP_ITEMS.forEach(item => {
+    normalContainer.appendChild(createCard(item, counts[item.id] || 0, data.mp, false));
+  });
+}
+
+renderShop();
+</script>
+</body>
+</html>

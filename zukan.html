@@ -1,0 +1,220 @@
+### 3. ミライユメ図鑑（`zukan.html`）
+`items.js` の定義とセーブデータを参照して30種類の発見状況を表示する専用ページです。
+
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ミライユメ図鑑 - パズル☆ミライユメイカー</title>
+<style>
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Meiryo", sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #ffeef8 0%, #f3e8ff 50%, #e0f2fe 100%);
+    color: #6b5b7b;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px 10px 40px;
+    box-sizing: border-box;
+  }
+
+  h1 {
+    color: #ff7eb9;
+    text-shadow: 2px 2px 0px #ffffff, 0 0 12px rgba(255, 126, 185, 0.4);
+    letter-spacing: 2px;
+    margin: 6px 0 12px;
+    font-size: clamp(22px, 5vw, 28px);
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 12px auto 20px;
+  }
+
+  .nav-link {
+    display: inline-block;
+    text-decoration: none;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 3px solid #ffffff;
+    border-radius: 30px;
+  }
+  .back-link {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #c4b5fd 100%);
+    color: #ffffff;
+    text-shadow: 1px 1px 2px rgba(168, 85, 247, 0.4);
+  }
+  .shop-link {
+    background: linear-gradient(135deg, #fde68a 0%, #fbcfe8 100%);
+    color: #9d174d;
+  }
+  .room-link {
+    background: linear-gradient(135deg, #ddd6fe 0%, #f5d0fe 100%);
+    color: #6b21a8;
+  }
+
+  .progress-box {
+    background: rgba(255, 255, 255, 0.9);
+    border: 3px solid #f5d0fe;
+    border-radius: 30px;
+    padding: 7px 18px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #db2777;
+  }
+
+  .dex-container {
+    max-width: 660px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dex-row {
+    background: rgba(255, 255, 255, 0.85);
+    border: 3px solid #f5d0fe;
+    border-radius: 20px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(216, 180, 254, 0.25);
+  }
+
+  .dex-info {
+    text-align: left;
+    min-width: 105px;
+  }
+  .dex-name {
+    font-weight: bold;
+    font-size: 15px;
+    color: #7e22ce;
+  }
+  .dex-meta {
+    font-size: 11px;
+    color: #9333ea;
+    margin-top: 3px;
+  }
+
+  .dex-stages {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dex-card {
+    width: 68px;
+    height: 74px;
+    border-radius: 12px;
+    border: 2px solid #ddd6fe;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+  .dex-card.unlocked {
+    border-color: #f472b6;
+    background: #fff1f2;
+  }
+  .dex-card.locked {
+    background: #f3f4f6;
+    border-style: dashed;
+    color: #9ca3af;
+  }
+  .dex-card img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+  }
+  .dex-card.locked img {
+    filter: brightness(0) opacity(0.18);
+  }
+  .dex-card-label {
+    font-size: 10px;
+    font-weight: bold;
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+
+<h1>📖 ミライユメ図鑑 📖</h1>
+
+<div class="top-bar">
+  <div class="progress-box">✨ 発見数: <span id="dex-progress">0</span> / 30</div>
+  <a href="index.html" class="nav-link back-link">← パズルに戻る</a>
+  <a href="shop.html" class="nav-link shop-link">🛍️ ショップ</a>
+  <a href="room.html" class="nav-link room-link">🎀 お部屋</a>
+</div>
+
+<div id="dex-list" class="dex-container"></div>
+
+<script src="items.js"></script>
+<script>
+function renderDex() {
+  const { discovered } = getFullSaveData();
+  let count = 0;
+
+  const list = document.getElementById('dex-list');
+  list.innerHTML = '';
+
+  ITEM_TYPES.forEach((info, typeIndex) => {
+    const row = document.createElement('div');
+    row.className = 'dex-row';
+
+    const infoBox = document.createElement('div');
+    infoBox.className = 'dex-info';
+    const isLv3Unlocked = discovered[typeIndex][MAX_LEVEL];
+    infoBox.innerHTML = `
+      <div class="dex-name">${info.name}</div>
+      <div class="dex-meta">${info.rarity}</div>
+      <div class="dex-meta">還元: ${isLv3Unlocked ? info.reward + ' MP' : '？？？'}</div>
+    `;
+
+    const stagesBox = document.createElement('div');
+    stagesBox.className = 'dex-stages';
+
+    for (let lv = 1; lv <= MAX_LEVEL; lv++) {
+      const unlocked = discovered[typeIndex][lv];
+      if (unlocked) count++;
+
+      const card = document.createElement('div');
+      card.className = `dex-card ${unlocked ? 'unlocked' : 'locked'}`;
+
+      const img = document.createElement('img');
+      img.src = info.images[lv];
+      img.alt = `${info.name} Lv.${lv}`;
+      img.onerror = function() { this.style.display = 'none'; };
+
+      const label = document.createElement('span');
+      label.className = 'dex-card-label';
+      label.textContent = unlocked ? `Lv.${lv}` : '？？？';
+
+      card.appendChild(img);
+      card.appendChild(label);
+      stagesBox.appendChild(card);
+    }
+
+    row.appendChild(infoBox);
+    row.appendChild(stagesBox);
+    list.appendChild(row);
+  });
+
+  document.getElementById('dex-progress').textContent = count;
+}
+
+renderDex();
+</script>
+</body>
+</html>

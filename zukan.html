@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ミラユメ図鑑 - パズル☆ミライユメイカー</title>
+<title>魔法少女図鑑 - パズル☆ミライユメイカー</title>
 <style>
   body {
     font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Meiryo", sans-serif;
@@ -148,7 +148,7 @@
 <h1>📖 ミライユメ図鑑 📖</h1>
 
 <div class="top-bar">
-  <div class="progress-box">✨ 発見数: <span id="dex-progress">0</span> / 30</div>
+  <div class="progress-box">✨ 発見数: <span id="dex-progress">0</span> / <span id="dex-total">31</span></div>
   <a href="index.html" class="nav-link back-link">← パズルに戻る</a>
   <a href="shop.html" class="nav-link shop-link">🛍️ ショップ</a>
   <a href="room.html" class="nav-link room-link">🎀 お部屋</a>
@@ -181,7 +181,8 @@ function renderDex() {
     const stagesBox = document.createElement('div');
     stagesBox.className = 'dex-stages';
 
-    for (let lv = 1; lv <= MAX_LEVEL; lv++) {
+    const startLv = info.singleLv3 ? MAX_LEVEL : 1;
+    for (let lv = startLv; lv <= MAX_LEVEL; lv++) {
       const unlocked = discovered[typeIndex][lv];
       if (unlocked) count++;
 
@@ -208,6 +209,7 @@ function renderDex() {
   });
 
   document.getElementById('dex-progress').textContent = count;
+  document.getElementById('dex-total').textContent = TOTAL_DEX_COUNT;
 }
 
 renderDex();

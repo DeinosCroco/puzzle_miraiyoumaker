@@ -161,6 +161,13 @@
     box-shadow: 0 0 10px rgba(244, 114, 182, 0.6);
     animation: pulse 1.5s infinite;
   }
+  /* 1000点（item10）専用の虹色オーラデザイン */
+  .lv3.legend {
+    background: linear-gradient(135deg, #fef08a 0%, #fbcfe8 50%, #bae6fd 100%);
+    border-color: #f59e0b;
+    color: #b45309;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.8);
+  }
   @keyframes pulse {
     0% { transform: scale(1); }
     50% { transform: scale(1.04); }
@@ -175,7 +182,7 @@
 <div class="header-info">
   <div class="mp-box">✨ MP: <span id="mp-count">0</span></div>
   <button class="pray-btn" onclick="spawnItem()">🌟 祈る 🌟</button>
-  <a href="zukan.html" class="nav-link dex-link">📖 図鑑（<span id="dex-progress">0</span>/30）</a>
+  <a href="zukan.html" class="nav-link dex-link">📖 図鑑（<span id="dex-progress">0</span>/<span id="dex-total">31</span>）</a>
   <a href="shop.html" class="nav-link shop-link">🛍️ ショップ</a>
   <a href="room.html" class="nav-link room-link">🎀 お部屋</a>
 </div>
@@ -223,11 +230,13 @@ function unlockDex(type, level) {
 function updateDexCount() {
   let count = 0;
   for (let t = 0; t < ITEM_TYPES.length; t++) {
-    for (let lv = 1; lv <= MAX_LEVEL; lv++) {
+    const startLv = ITEM_TYPES[t].singleLv3 ? MAX_LEVEL : 1;
+    for (let lv = startLv; lv <= MAX_LEVEL; lv++) {
       if (discovered[t][lv]) count++;
     }
   }
   document.getElementById('dex-progress').textContent = count;
+  document.getElementById('dex-total').textContent = TOTAL_DEX_COUNT;
 }
 
 function getWeightedRandomType() {
@@ -260,7 +269,8 @@ function render() {
         const itemInfo = ITEM_TYPES[data.type];
         const item = document.createElement('div');
         const isSelected = (selected && selected.r === r && selected.c === c);
-        item.className = `item lv${data.level}${isSelected ? ' selected' : ''}`;
+        const legendClass = itemInfo.singleLv3 ? ' legend' : '';
+        item.className = `item lv${data.level}${legendClass}${isSelected ? ' selected' : ''}`;
 
         item.draggable = true;
         item.ondragstart = () => { dragFrom = { r, c }; };
@@ -367,27 +377,29 @@ function convertToMp(r, c) {
 function spawnItem() {
   selected = null;
   const emptyCells = [];
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      if (grid[r][c] === null) emptyCells.push({ r, c });
-    }
-  }
-  if (emptyCells.length === 0) return alert('盤面がいっぱいです！Lv.3をタップしてMPに変えましょう♪');
 
-  const target = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-  const randomType = getWeightedRandomType();
-  grid[target.r][target.c] = { type: randomType, level: 1 };
-
-  unlockDex(randomType, 1);
-  syncSave();
-  render();
+for (let r = 0; r < SIZE; r++) {
+for (let c = 0; c < SIZE; c++) {
+if (grid[r][c] === null) emptyCells.push({ r, c });
 }
-
+}
+if (emptyCells.length === 0) return alert('盤面がいっぱいです！Lv.3をタップしてMPに変えましょう♪');
+const target = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+const randomType = getWeightedRandomType();
+// singleLv3（item10）が当たった場合は最初からLv.3で出現させる
+const spawnLevel = ITEM_TYPES[randomType].singleLv3 ? MAX_LEVEL : 1;
+grid[target.r][target.c] = { type: randomType, level: spawnLevel };
+unlockDex(randomType, spawnLevel);
+syncSave();
+render();
+}
 if (!initLoad()) {
 for (let i = 0; i < 6; i++) spawnItem();
 } else {
 render();
 }
+
+renderDex();
 </script>
 </body>
 </html>
